@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đồi mây dreamcore</title>
+<meta name="description" content="Một màn hình cũ, một đồi cỏ, và ba folder lơ lửng trong gió.">
+<meta property="og:title" content="Đồi mây dreamcore">
+<meta property="og:description" content="Một màn hình cũ, một đồi cỏ, và ba folder lơ lửng trong gió.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Geist Pixel Square (SIL OFL 1.1, Vercel) with the missing Vietnamese letters added on the same pixel grid */
+@font-face{font-family:"Geist Pixel Vi";src:url(geist-pixel-vi.woff2) format("woff2");font-display:block}
+:root{color-scheme:light;--arrow:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAApElEQVR4XtXXXQqAIBAEYI3eKwi9//GKoDpBkTA+CGHQuj8DQQ9B7afB6MZ5uJ7LCaUTem9O/gApCXGBHhb7uqTbKcS0H47t9BzLo0dASkKfALeEXgEuCf0CrSXsCLSSsCdALWFXgErCnsAUImlN0CuASdGUylA1Jn0CmBwToiNCgro76hEoJ+eKuIDHubC2q/Fc+Vf8lZMX+LrWbyfomlwt4gI34IphdY+iUc0AAAAASUVORK5CYII=) 0 0,default;--hand:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAsUlEQVR4Xu2WywqAIBBFM9pXEPb/n1cE1RcUFCMVDWM+ui48u0BJz4xXVSHQdPV2HbJMq5LmfKH8MjgG7G5o5/M43P7b6v74DmUCbiAvIBuoXI9WqHyAl8DZwEs+3BKTkPICb+BZS184M5wJvAHaMZf5sUnHgC1PU5xBW+AGzHuAu/99kd4PcAN5ASYHKKlafWY61+2hgZfA+TaUkLqfSM/A370AN5AXIJ4C6uZYwEuwA8biPoR/u2QYAAAAAElFTkSuQmCC) 9 0,pointer;--face:#cfd2cb;--hi:#fbfcf6;--lo:#7f847b;--ink:#10140f;--bar:#1b5fae}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;cursor:var(--arrow)}
+body{overflow:hidden;background:#d5d3c4 linear-gradient(#1f6fbd,#4c9bd3 45%,#a9d2e8 62%,#6d9a2f 63%,#4f8f24);font:15px/1.65 "Geist Pixel Vi",Tahoma,Verdana,sans-serif;color:var(--ink)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px dotted var(--ink);outline-offset:-5px}
+
+/* Folders: the 3D object is on the canvas, this is its hit area and name */
+.folder{position:fixed;left:0;top:0;width:180px;height:150px;padding:0;border:0;background:none;cursor:var(--hand);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.folder span{position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);padding:0 6px;font:16px/1.15 "Geist Pixel Vi",Tahoma,sans-serif;color:#fff;text-shadow:1px 1px 0 #0b3157,-1px 0 0 #0b3157,0 -1px 0 #0b3157,1px 0 0 #0b3157,0 1px 0 #0b3157,0 0 6px #0b3157aa}
+.folder:hover span,.folder:focus-visible span,.folder.open span{background:var(--bar);text-shadow:none;outline:1px dotted #ffe9a0;outline-offset:-1px}
+.folder:focus-visible{outline:none}
+.still .folder:nth-of-type(1){left:12%;top:30%}.still .folder:nth-of-type(2){left:40%;top:16%}.still .folder:nth-of-type(3){left:66%;top:34%}
+
+/* Old desktop windows */
+.win{position:fixed;left:0;top:0;width:min(400px,calc(var(--gw,100vw) - 20px));max-height:min(540px,calc(var(--gh,100vh) - 20px));display:flex;flex-direction:column;padding:3px;background:var(--face);border:1px solid;border-color:var(--hi) #23271f #23271f var(--hi);box-shadow:inset -1px -1px 0 var(--lo),5px 7px 0 #0a2a1040;animation:pop .2s steps(5)}
+@keyframes pop{from{clip-path:inset(46% 44%)}to{clip-path:inset(0 -8px -10px 0)}}
+.win header{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 3px 0 10px;background:#7d857c;color:#fff;cursor:var(--arrow);touch-action:none;user-select:none;-webkit-user-select:none}
+.win.top header{background:linear-gradient(90deg,var(--bar),#4b9ddb)}
+.win header:active{cursor:var(--arrow)}
+.win header svg{flex:none;width:22px;height:22px}
+.win h2{flex:1;margin:0;font:17px/1 "Geist Pixel Vi",Tahoma,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.key{background:var(--face);color:var(--ink);border:1px solid;border-color:var(--hi) #23271f #23271f var(--hi);box-shadow:inset -1px -1px 0 var(--lo);cursor:var(--hand)}
+.key:active{border-color:#23271f var(--hi) var(--hi) #23271f;box-shadow:inset 1px 1px 0 var(--lo)}
+.win header .key{position:relative;width:30px;height:28px;padding:0;font:17px/1 "Geist Pixel Vi",Tahoma,sans-serif}
+.win header .key::after{content:"";position:absolute;inset:-8px}
+.pane{flex:1;min-height:0;overflow:auto;margin-top:3px;background:#fffef8;border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.win footer{flex:none;display:flex;justify-content:space-between;gap:12px;padding:5px 8px 3px;font-size:13px}
+.items{list-style:none;margin:0;padding:8px}
+.items.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:4px}
+.items button{width:100%;border:0;background:none;cursor:var(--hand);min-height:44px}
+.items.grid button{display:grid;justify-items:center;gap:6px;padding:12px 4px 8px;line-height:1.3}
+.items.list button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 8px;text-align:left}
+.items button:hover,.items button:focus-visible{background:var(--bar);color:#fff}
+.items svg{display:block}.items.grid svg{width:36px;height:42px}.items.list svg{width:20px;height:24px}
+.note{padding:14px 16px;margin:0;max-width:60ch}.note+.note{padding-top:0}
+.knobs{display:grid;gap:12px;padding:14px;background:var(--face)}
+.knobs label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
+.knobs input[type=range]{grid-column:1/-1;width:100%;height:28px;margin:0;accent-color:var(--bar);cursor:var(--hand)}
+.knobs .tick{display:flex;align-items:center;gap:10px;min-height:32px;cursor:var(--hand)}
+.knobs .tick input{width:20px;height:20px;margin:0;accent-color:var(--bar)}
+.knobs .key{min-height:40px}
+body:not(.still) .folder span{opacity:0}
+#dock button{position:fixed;padding:0;border:0;background:none;color:transparent;cursor:var(--hand);overflow:hidden;white-space:nowrap;font:16px/1 "Geist Pixel Vi",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent;outline:none}
+.still #dock{position:fixed;inset:auto 0 0;display:flex;gap:4px;padding:4px;background:var(--face)}.still #dock button{position:static;color:var(--ink);padding:8px 12px;border:1px solid var(--lo)}.still #tray{margin-left:auto}
+#hudtext{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.win[hidden]{display:none}
+.hud .win,.hud .folder{visibility:hidden}
+#err{position:fixed;left:26px;bottom:26px;margin:0;padding:8px 12px;background:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="scene" role="img" aria-label="Đồi cỏ xanh mượt dưới bầu trời xanh với một đám mây lớn"></canvas>
+<main>
+<button class="folder" id="f-craft" type="button" aria-expanded="false"><span>Craft</span></button>
+<button class="folder" id="f-writing" type="button" aria-expanded="false"><span>Writing</span></button>
+<button class="folder" id="f-hobbies" type="button" aria-expanded="false"><span>Hobbies</span></button>
+</main>
+<nav id="dock" aria-label="Thanh dock"><span id="tabs"></span><button id="tune" type="button" aria-expanded="false">Chỉnh CRT</button><button id="mute" type="button" aria-pressed="false" aria-label="Tắt âm thanh">Âm thanh</button><button id="tray" type="button" aria-expanded="false" title="Mở bảng giờ, địa điểm và thời tiết">Giờ, thời tiết, Đà Lạt</button></nav>
+<p id="hudtext" hidden></p>
+<p id="err" hidden>Trình duyệt này không chạy được WebGL nên chưa hiện được cảnh 3D. Các folder vẫn mở được.</p>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+
+/* ---------- Settings worth touching ---------- */
+const SUN = new THREE.Vector3(-0.72, 0.62, 0.22).normalize(); // mid-morning, from the left, soft on the slopes
+const BLADES = innerWidth < 700 ? 110000 : 240000;
+
+
+/* ---------- Terrain: rows of hills placed by the angle at which the eye meets them ---------- */
+const CAM = new THREE.Vector3(0, 14.2, 14);
+// Few, broad masses. d: distance, a: angle of its crest (0 = eye level), f: its outline, w: how gradually it slopes, drop: depth of the dip behind it.
+const LOOK = { haze: .00125, shade: .44, film: 0, rows: [
+  { d: 27, a: -12.6, w: .60, drop: .010, f: u => .25 * Math.sin(u * 2 + 1) },          // open meadow, running away from the eye
+  { d: 64, a: -5.7, w: .60, drop: .010, f: u => .30 * Math.sin(u * 2.1 + 2.4) },
+  { d: 140, a: -2.75, w: .50, drop: .012, f: u => .28 * Math.sin(u * 2.6 + .4) },
+  { d: 345, a: .05, w: .30, drop: .070, f: u => 2.7 * Math.tanh((u - .10) * 2.6) + 1.05 * Math.sin(u * 7.6 - 1.7) + .14 * Math.sin(u * 15) },   // the tall slope, now with a soft roll
+  { d: 540, a: 1.15, w: .20, drop: .060, f: u => 1.50 * Math.sin(u * 8.4 + 4.0) + .40 * Math.sin(u * 14 + .6) },
+  { d: 880, a: 2.0, w: .19, drop: .055, f: u => 1.15 * Math.sin(u * 5.6 + 5.2) + .45 * Math.sin(u * 11.5 + 1) },
+] };
+const ROWS = LOOK.rows, RAD = Math.PI / 180;
+const crest = (R, x) => R.a + R.f(x / R.d);
+const info = { lo: 0, band: 0 };
+function rawHeight(x, z) {
+  const d = CAM.z - z, near = Math.max(0, z + 34) / 50, k = 2.6 / (1 + Math.max(0, d) * .022);
+  let sum = 0, best = -1e9, B = ROWS[0], bh = 0;
+  for (const R of ROWS) {
+    const w = (d - R.d) / (R.d * (R.w || .25)); if (w > 7 || w < -7) continue;
+    const top = CAM.y + R.d * Math.tan(crest(R, x) * RAD), h = top - R.d * (R.drop || .05) * (1 - Math.exp(-w * w * .8)) * (1 + .12 * w * w);
+    sum += Math.exp(k * (h - CAM.y)); if (h > best) { best = h; B = R; bh = top; }
+  }
+  let h = sum > 0 ? CAM.y + Math.log(sum) / k : 4;
+  if (d < ROWS[0].d) h = Math.max(h, 0) * Math.min(1, Math.max(.0, d / ROWS[0].d)) + (1 - Math.min(1, Math.max(0, d / ROWS[0].d))) * 6;
+  info.lo = Math.max(0, Math.min(1.4, (crest(B, x) - Math.atan((h - CAM.y) / Math.max(d, 4)) / RAD) / 4));
+  return h;
+}
+// Everything below reads this grid. It fans out and thins with distance, like the view does.
+const G = { n: 600, z0: 18, d: ROWS[ROWS.length - 1].d * 1.12 + 20 };
+const half = z => 30 + (G.z0 - z) * .82;
+const gz = j => G.z0 - G.d * (j / (G.n - 1)) ** 2, gx = (i, z) => (i / (G.n - 1) * 2 - 1) * half(z);
+function lookup(a, x, z) {
+  const m = G.n - 1.001;
+  const v = Math.min(m, Math.sqrt(Math.max(0, G.z0 - z) / G.d) * (G.n - 1)), u = Math.min(m, Math.max(0, (x / half(z) + 1) / 2 * (G.n - 1)));
+  const i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * G.n + i;
+  return (a[k] * (1 - f) + a[k + 1] * f) * (1 - g) + (a[k + G.n] * (1 - f) + a[k + G.n + 1] * f) * g;
+}
+G.h = new Float32Array(G.n * G.n); G.s = new Float32Array(G.n * G.n); G.m = new Float32Array(G.n * G.n * 2);
+for (let j = 0, k = 0; j < G.n; j++) for (let i = 0; i < G.n; i++) { G.h[k] = rawHeight(gx(i, gz(j)), gz(j)); G.m[k * 2] = info.lo; G.m[k * 2 + 1] = info.band; k++; }
+const height = (x, z) => lookup(G.h, x, z), shade = (x, z) => lookup(G.s, x, z);
+function normal(x, z, out) {
+  const e = .8 + (G.z0 - z) * .008;
+  return out.set(height(x - e, z) - height(x + e, z), 2 * e, height(x, z - e) - height(x, z + e)).normalize();
+}
+// Very soft shade where one swell stands between the sun and the next.
+for (let j = 0, k = 0; j < G.n; j++) for (let i = 0; i < G.n; i++, k++) {
+  const z = gz(j), x = gx(i, z), y = G.h[k] + .2; let s = 1; const far = Math.max(1, (CAM.z - z) / 70);
+  for (let t = 3 * far; t < 90 * far && s > 0; t *= 1.35) s = Math.min(s, .5 + 2.2 * (y + SUN.y * t - height(x + SUN.x * t, z + SUN.z * t)) / t);
+  s = Math.max(0, s); G.s[k] = s * s * (3 - 2 * s);
+}
+
+/* ---------- Shared light + colour, so blades and ground match ---------- */
+const uniforms = {
+  sun: { value: SUN },
+  eye: { value: new THREE.Vector3() },
+  t: { value: 0 }, wind: { value: 0 }, look: { value: new THREE.Vector4(.10, LOOK.haze, LOOK.shade, 0) },
+  blob: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 999, 1, 0)) },   // folder shadows: x, z, radius, strength
+};
+const GRASS = /* glsl */`
+uniform vec3 sun, eye;uniform float t,wind;   // t runs faster while a gust blows
+uniform vec4 blob[3];uniform vec4 look;  // look: mist, haze, band, -
+float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}
+// Light on the grass at a ground point. lift: 0 root .. 1 tip
+vec3 grass(vec3 p, vec3 n, float sh, float lift, float rnd, vec2 row){
+  float dist = length(p-eye);
+  vec3 v = (eye-p)/dist;
+  vec3 m = normalize(vec3(n.x*2.6,n.y,n.z*2.6));                           // exaggerate the form so gentle slopes still read
+  float drift = smoothstep(.34,.66,fbm(vec2(p.x*.011+p.z*.004,p.z*.017)+vec2(3.4,8.2)));  // wide, faint cloud shade
+  float d = clamp(dot(m,sun)*.92+.10,0.,1.)*mix(.72,1.,sh)*mix(.94,1.,drift);
+  // broad cloud shadows lying on the grass: seen from here they stretch into long bands that tighten toward the horizon
+  float sweep = fbm(vec2(p.x*.0052-p.z*.0035, p.z*.0125)+vec2(2.6,.4));
+  d *= 1.-look.z*smoothstep(.44,.60,sweep)*mix(1.,.25,smoothstep(190.,290.,dist));
+  for(int i=0;i<3;i++){vec2 q=(p.xz-blob[i].xy)/(blob[i].z*vec2(1.,1.9));d*=1.-blob[i].w*exp(-dot(q,q)*1.1);}
+  vec3 low = vec3(.095,.300,.135), mid = vec3(.270,.515,.150), high = vec3(.555,.725,.245);
+  vec3 c = mix(low,mid,smoothstep(.10,.55,d));
+  c = mix(c,high,smoothstep(.42,.92,d));
+  float tone = fbm(p.xz*.06);
+  c *= .93+.14*fbm(p.xz*vec2(.35,.6));
+  c = mix(c, c*vec3(1.06,1.02,.90), smoothstep(.45,.75,tone)*.35);
+  float ripple = vn(p.xz*vec2(.075,.040)+vec2(-t*.50,-t*.10))*.65+vn(p.xz*vec2(.19,.10)+vec2(-t*1.1,0.))*.35;
+  c *= 1.+wind*(1.-smoothstep(70.,210.,dist))*(ripple-.46)*.62;              // a gust shows as light combing over the meadow, never on the hills
+  float fine = mix(1.,.34,smoothstep(34.,120.,dist))*(1.-smoothstep(170.,330.,dist));                               // detail melts into a smooth nap far away
+  c *= mix(vec3(1.), mix(vec3(.66,.72,.74),vec3(1.17,1.15,1.06),lift), fine);
+  c *= mix(vec3(1.), mix(vec3(.93,.95,.97),vec3(1.08,1.06,.98),rnd), fine);
+  float rim = pow(1.-clamp(dot(n,v),0.,1.),5.);
+  c = mix(c, vec3(.70,.82,.42), rim*.34*(.5+.5*d));                        // sun caught in the nap along each crest
+  float air = 1.-exp(-pow(max(dist-60.,0.)*look.y,1.1));
+  vec3 blue = mix(vec3(.50,.76,.80), vec3(.44,.68,.88), smoothstep(.35,.9,air));   // green, then teal, then blue
+  c = mix(c, blue, air*.90);
+  float fog = look.x*smoothstep(.05,1.05,row.x)*smoothstep(35.,150.,dist);          // mist pools at the foot of each row
+  c = mix(c, mix(vec3(.80,.91,.90),vec3(.80,.91,.97),air), clamp(fog*.80,0.,.93));
+  return c;
+}`;
+
+/* ---------- Sky + cloud, one full-screen layer ---------- */
+// x, height of the base above the horizon, width (all in glass heights), which cloud, drift, strength.
+// Bases sit on or behind the skyline, so the clouds read as huge and very far; they shrink and pale along it, and the sky above stays empty.
+const CLOUDS = [
+  { x: .12, y: .045, w: .30, k: 1, v: .0006, a: .50 }, { x: -.98, y: .045, w: .38, k: 1, v: .0006, a: .52 },
+  { x: -.72, y: .035, w: .56, k: 2, v: .0009, a: .66 }, { x: .42, y: .035, w: .64, k: 1, v: .0010, a: .74 },
+  { x: .86, y: .020, w: 1.05, k: 0, v: .0014, a: .90 },
+  { x: -.24, y: -.030, w: 1.50, k: 0, v: .0019, a: 1 },
+  { x: -.86, y: .010, w: .90, k: 1, v: .0024, a: 1 },
+];
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false,
+  uniforms: { map: { value: null }, horizon: { value: .40 }, on: { value: 0 }, t: { value: 0 }, aspect: { value: 1 }, cloud: { value: CLOUDS.map(() => new THREE.Vector4()) }, kind: { value: CLOUDS.map(c => new THREE.Vector2(c.k, c.a)) } },
+  vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}`,
+  fragmentShader: `varying vec2 v;uniform sampler2D map;uniform float horizon,on,t,aspect;uniform vec4 cloud[${CLOUDS.length}];uniform vec2 kind[${CLOUDS.length}];
+  float H(vec2 a){return fract(sin(dot(a,vec2(12.9898,78.233)))*43758.5453);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0,1);return mix(mix(H(i),H(i+e.yx),f.x),mix(H(i+e.xy),H(i+e.yy),f.x),f.y);}
+  void main(){
+    float h=clamp((v.y-horizon)/(1.-horizon),0.,1.);
+    vec3 pale=vec3(.640,.850,.965), c=mix(pale,vec3(.215,.590,.920),smoothstep(0.,.34,h));
+    c=mix(c,vec3(.030,.335,.755),smoothstep(.22,1.,h));
+    for(int i=0;i<${CLOUDS.length};i++){
+      vec4 b=cloud[i]; vec2 q=vec2((v.x*aspect-b.x)/b.z+.5,(v.y-b.y)/(b.z*.433)+.115);
+      q+=(vec2(vn(q*vec2(8.,5.)+vec2(t*.045,float(i)*9.)),vn(q*vec2(8.,5.)+vec2(7.,-t*.045)))-.5)*.016;   // slow billow
+      if(q.x<=.0||q.x>=1.||q.y<=0.||q.y>=1.)continue;
+      vec4 k=textureLod(map,vec2(q.x,(2.-kind[i].x+q.y)/3.),b.w);
+      float foot=smoothstep(.07,.30,q.y);
+      vec3 body=mix(mix(c,vec3(.84,.92,.97),.62),k.rgb,mix(.45,1.,foot)*kind[i].y+(1.-kind[i].y)*.25);
+      c=mix(c,body,k.a*on*mix(.35,1.,foot)*mix(.62,1.,kind[i].y));
+    }
+    c+=(H(gl_FragCoord.xy)-.5)/255.;
+    gl_FragColor=vec4(c,1.);
+  }`,
+}));
+sky.frustumCulled = false; sky.renderOrder = -1;
+
+/* ---------- Ground mesh ---------- */
+function ground() {
+  const N = G.n, pos = new Float32Array(N * N * 3), nor = new Float32Array(N * N * 3), idx = [], n = new THREE.Vector3();
+  for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
+    const z = gz(j), x = gx(i, z); pos.set([x, G.h[k], z], k * 3);
+    normal(x, z, n); nor.set([n.x, n.y, n.z], k * 3);
+    if (i < N - 1 && j < N - 1) idx.push(k, k + N, k + 1, k + 1, k + N, k + N + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.setAttribute('sh', new THREE.BufferAttribute(G.s, 1));
+  g.setAttribute('row', new THREE.BufferAttribute(G.m, 2));
+  g.setIndex(idx);
+  return new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms, side: THREE.DoubleSide,
+    vertexShader: `attribute float sh;attribute vec2 row;varying vec2 ro;varying vec3 p,n;varying float s;void main(){ro=row;p=position;n=normal;s=sh;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec3 p,n;varying float s;varying vec2 ro;${GRASS}
+    float nap(float k){return vn(p.xz*vec2(4.,4.6)*k)*.4+vn(p.xz*vec2(9.,10.)*k+9.)*.6;}
+    void main(){
+      float l=log2(170./length(p-eye)), k=exp2(floor(l));                  // stays the same size on screen
+      float a=mix(nap(k),nap(k*2.),fract(l));
+      gl_FragColor=vec4(grass(p,normalize(n),s,mix(.22,.66,smoothstep(.2,.8,a)),.3+.4*a,ro),1.);
+    }`,
+  }));
+}
+
+/* ---------- Grass blades, planted where the camera can see them ---------- */
+function blades(count) {
+  const g = new THREE.InstancedBufferGeometry();
+  const P = [], I = [], rows = 4;                                          // a tapering, bending strip
+  for (let r = 0; r < rows; r++) { const y = r / rows; P.push(-1, y, 0, 1, y, 0); }
+  P.push(0, 1, 0);
+  for (let r = 0; r < rows - 1; r++) { const a = r * 2; I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
+  I.push(rows * 2 - 2, rows * 2 - 1, rows * 2);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setIndex(I);
+  const root = new Float32Array(count * 4), nr = new Float32Array(count * 4), band = new Float32Array(count * 2), n = new THREE.Vector3(), e = new THREE.Vector3();
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0, guard = count * 14; i < count && guard--;) {
+    const d = 13 * Math.pow(15, Math.pow(rnd(), 1.4)), z = CAM.z - d, x = (rnd() * 2 - 1) * (d * .74 + 3);
+    const y = height(x, z);
+    normal(x, z, n); e.set(CAM.x - x, CAM.y - y, CAM.z - z).normalize();
+    const face = n.dot(e);                                                 // skip slopes that turn away
+    if (face < -.06 || rnd() > .10 + face * 3) continue;
+    root.set([x, y, z, rnd()], i * 4);
+    nr.set([n.x, n.y, n.z, shade(x, z)], i * 4); rawHeight(x, z); band[i * 2] = info.lo; band[i * 2 + 1] = info.band;
+    i++;
+  }
+  g.setAttribute('root', new THREE.InstancedBufferAttribute(root, 4));
+  g.setAttribute('nr', new THREE.InstancedBufferAttribute(nr, 4));
+  g.setAttribute('band', new THREE.InstancedBufferAttribute(band, 2));
+  g.instanceCount = count;
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms, side: THREE.DoubleSide,
+    vertexShader: `attribute vec4 root,nr;attribute vec2 band;varying vec3 c;${GRASS}
+    void main(){
+      float r=root.w, r2=fract(r*91.7), r3=fract(r*37.3), y=position.y, d=length(root.xyz-eye);
+      float tuft=fbm(root.xz*.9+40.);
+      float size=.26*(.6+.5*r)*(.75+.5*tuft);
+      float wide=max(.0095,d*.00044)*(.7+.6*r2)*(1.-.75*y*y);
+      // tufts share a direction, single blades wander from it
+      float a=(vn(root.xz*.55)*1.6+r3*1.1)*6.2832;
+      vec2 dir=vec2(cos(a),sin(a));
+      vec3 q=root.xyz+nr.xyz*(-.02);
+      vec3 up=normalize(vec3(0.,1.,0.)+nr.xyz*.7);
+      q+=up*size*(y-.22*y*y);
+      q.xz+=dir*size*(.25+.6*r2)*y*y;
+      float g=vn(root.xz*vec2(.055,.085)+vec2(-t*.42,-t*.08))*smoothstep(120.,45.,d);
+      q.x+=size*y*y*((.95+1.5*wind)*g*g+.35*wind*g+.10*sin(t*2.6+r*6.28+root.x*.7)*(.4+g)*smoothstep(80.,35.,d));q.y-=size*y*y*(.22+.42*wind)*g*g;
+      q.x+=position.x*wide;
+      vec3 bn=normalize(nr.xyz+vec3(dir.x,.0,dir.y)*.16*y*smoothstep(90.,25.,d));
+      c=grass(root.xyz,bn,nr.w,y,r2,band);
+      // light through the tips and a waxy glint on a few of them
+      vec3 v=normalize(root.xyz-eye);
+      float glow=pow(clamp(dot(v,-normalize(sun+nr.xyz*.4))*-.5+.5,0.,1.),2.)*nr.w*y*y;
+      c+=vec3(.12,.13,.03)*glow*.4+vec3(.20,.22,.12)*step(.92,r3)*y*nr.w*smoothstep(70.,20.,d);
+      gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);
+    }`,
+    fragmentShader: `varying vec3 c;void main(){gl_FragColor=vec4(c,1.);}`,
+  }));
+  m.frustumCulled = false;
+  return m;
+}
+
+/* ---------- Folders ---------- */
+const NAMES = ['craft', 'writing', 'hobbies'], FOLDER_NAMES = ['Craft', 'Writing', 'Hobbies'];
+const rounded = (pts, r) => {
+  const s = new THREE.Shape(), V = pts.map(p => new THREE.Vector2(...p)), n = V.length;
+  V.forEach((p, i) => {
+    const a = V[(i + n - 1) % n], b = V[(i + 1) % n];
+    const q = p.clone().lerp(a, Math.min(.45, r / p.distanceTo(a))), w = p.clone().lerp(b, Math.min(.45, r / p.distanceTo(b)));
+    i ? s.lineTo(q.x, q.y) : s.moveTo(q.x, q.y);
+    s.quadraticCurveTo(p.x, p.y, w.x, w.y);
+  });
+  s.closePath(); return s;
+};
+const slab = (pts, r, depth, bevel) => new THREE.ExtrudeGeometry(rounded(pts, r),
+  { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 8 });
+// The folder is one sheet folded at the bottom: a tall back, a round fold, and a front with its tab on the left.
+// It is described as a distance field and skinned once, so there are no separate parts and no seams.
+const FOLD = { w: 1.28, r: .195, h: .064, back: 1.95, tab: 1.80, front: 1.44 }; FOLD.y = FOLD.r + FOLD.h;
+function poly(P, x, y) {                                                      // signed distance to a polygon
+  let d = 1e9, inn = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [ax, ay] = P[i], [bx, by] = P[j], ex = bx - ax, ey = by - ay, wx = x - ax, wy = y - ay, t = Math.max(0, Math.min(1, (wx * ex + wy * ey) / (ex * ex + ey * ey)));
+    d = Math.min(d, Math.hypot(wx - ex * t, wy - ey * t)); if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) inn = !inn;
+  }
+  return inn ? -d : d;
+}
+const inset = .13, W0 = FOLD.w - inset;
+const BACK = [[-W0, -3], [W0, -3], [W0, FOLD.back - inset], [-W0, FOLD.back - inset]], MAIN = [[-W0, -3], [W0, -3], [W0, FOLD.front - inset], [-W0, FOLD.front - inset]];
+const TAB = [[-W0, -3], [.12, .9], [.12, 1.12], [-.29, FOLD.tab - inset], [-W0, FOLD.tab - inset]];
+function folderField(x, y, z) {
+  const F = FOLD; let s, depth;
+  if (y > F.y) { s = y; depth = Math.abs(z) - F.r; } else { s = -1; depth = Math.hypot(y - F.y, z) - F.r; }
+  let d;
+  if (s < 0) d = Math.abs(x) - F.w; else if (z < 0) d = poly(BACK, x, s) - inset;
+  else { const a = poly(MAIN, x, s) - inset, b = poly(TAB, x, s) - inset, k = .0001 + .10 * Math.max(0, Math.min(1, (x + 1) / .4)), m = Math.max(k - Math.abs(a - b), 0) / k; d = Math.min(a, b) - m * m * k * .25; }
+  const e = .05, u = d + e, v = Math.abs(depth) - F.h + e;                      // rounded rim
+  return Math.min(Math.max(u, v), 0) + Math.hypot(Math.max(u, 0), Math.max(v, 0)) - e;
+}
+function skin(f, lo, hi, q) {                                                  // surface nets
+  const n = lo.map((a, i) => Math.ceil((hi[i] - a) / q) + 1), at = (i, j, k) => i + n[0] * (j + n[1] * k), V = new Float32Array(n[0] * n[1] * n[2]), id = new Int32Array(V.length).fill(-1), pos = [], nor = [], idx = [];
+  for (let k = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++) V[at(i, j, k)] = f(lo[0] + i * q, lo[1] + j * q, lo[2] + k * q);
+  const E = []; for (let a = 0; a < 8; a++) for (const b of [1, 2, 4]) if (!(a & b)) E.push([a, a | b]);
+  const grad = (x, y, z, e = .006) => { const g = [f(x + e, y, z) - f(x - e, y, z), f(x, y + e, z) - f(x, y - e, z), f(x, y, z + e) - f(x, y, z - e)], l = Math.hypot(...g) || 1; return g.map(v => v / l); };
+  for (let k = 0; k < n[2] - 1; k++) for (let j = 0; j < n[1] - 1; j++) for (let i = 0; i < n[0] - 1; i++) {
+    const c = [0, 1, 2, 3, 4, 5, 6, 7].map(a => V[at(i + (a & 1), j + (a >> 1 & 1), k + (a >> 2))]); let m = 0, x = 0, y = 0, z = 0;
+    for (const [a, b] of E) if ((c[a] < 0) !== (c[b] < 0)) { const t = c[a] / (c[a] - c[b]); x += (a & 1) + ((b & 1) - (a & 1)) * t; y += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * t; z += (a >> 2) + ((b >> 2) - (a >> 2)) * t; m++; }
+    if (!m) continue;
+    let P = [lo[0] + (i + x / m) * q, lo[1] + (j + y / m) * q, lo[2] + (k + z / m) * q], N; for (let t = 0; t < 3; t++) { N = grad(...P); const d = f(...P); P = P.map((v, a) => v - N[a] * d); }
+    id[at(i, j, k)] = pos.length / 3; pos.push(...P); nor.push(...grad(...P));
+  }
+  const S = [1, n[0], n[0] * n[1]];
+  for (let k = 1; k < n[2] - 1; k++) for (let j = 1; j < n[1] - 1; j++) for (let i = 1; i < n[0] - 1; i++) { const o = at(i, j, k); for (let a = 0; a < 3; a++) { const A = V[o] < 0, B = V[o + S[a]] < 0; if (A === B) continue; const u = S[(a + 1) % 3], v = S[(a + 2) % 3], q4 = [id[o - u - v], id[o - v], id[o], id[o - u]]; A ? idx.push(q4[0], q4[1], q4[2], q4[0], q4[2], q4[3]) : idx.push(q4[0], q4[2], q4[1], q4[0], q4[3], q4[2]); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g;
+}
+const GEO = {
+  body: skin(folderField, [-1.36, -.07, -.33], [1.36, 2.03, .33], .034),
+  sheet: slab([[-1.0, .30], [1.10, .30], [1.10, 1.62], [-1.0, 1.62]], .16, .03, .022),
+};
+const CUT = { value: 1e6 };                                                  // height of the sweeping line; folders are only drawn below it
+const paint = (top, bottom, paper = 0) => new THREE.ShaderMaterial({
+  uniforms: { a: { value: new THREE.Color().setRGB(...top) }, b: { value: new THREE.Color().setRGB(...bottom) }, paper: { value: paper }, glow: { value: 0 }, eye: uniforms.eye, cut: CUT, swell: { value: 0 } },
+  vertexShader: `varying vec3 n,w,o;uniform float swell,paper;void main(){
+    vec3 P=position,N=normal;o=P;
+    if(paper<.5){                                                          // opening turns the front about the fold; the bend is shared along the curve
+      float y=P.y-${FOLD.y.toFixed(3)}, t=y>0.?step(0.,P.z):smoothstep(-1.2,1.57,atan(P.z,-y)), c=cos(t*swell*.42), s=sin(t*swell*.42);
+      P.yz=vec2(${FOLD.y.toFixed(3)}+y*c-P.z*s,y*s+P.z*c); N.yz=vec2(N.y*c-N.z*s,N.y*s+N.z*c);
+    }
+    n=normalize(mat3(modelMatrix)*N);vec4 q=modelMatrix*vec4(P,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`,
+  fragmentShader: `varying vec3 n,w,o;uniform vec3 a,b,eye;uniform float glow,cut,paper;
+  void main(){
+    if(gl_FragCoord.y>cut)discard;
+    vec3 N=normalize(n),V=normalize(eye-w);
+    float key=dot(N,normalize(vec3(-.40,.62,.68)))*.5+.5, d=smoothstep(.12,.95,key);   // broad, matte light
+    vec3 c=mix(b,a,smoothstep(.1,1.7,o.y));
+    c*=mix(.66,1.04,d);
+    float inner=paper>.5?1.:step(length(vec2(o.z,min(o.y-${FOLD.y.toFixed(3)},0.))),${(FOLD.r - .01).toFixed(3)});
+    c*=1.-inner*.34*(1.-smoothstep(1.0,1.9,o.y))-paper*.20*(1.-smoothstep(1.36,1.60,o.y));                          // soft shade down inside the pocket
+    c+=pow(1.-clamp(dot(N,V),0.,1.),4.)*.10+pow(clamp(dot(N,normalize(normalize(vec3(-.40,.62,.68))+V)),0.,1.),22.)*.07+glow*.045;
+    gl_FragColor=vec4(min(c,1.),1.);
+  }`,
+});
+const TINT = [                                                               // top and bottom of each folder, one matte colour with a breath of fade
+  [[1.0, .52, .42], [.97, .43, .35]],                                         // Craft: coral
+  [[1.0, .81, .30], [.99, .73, .20]],                                         // Writing: butter yellow
+  [[.68, .59, 1.0], [.59, .50, .96]],                                         // Hobbies: lilac
+];
+const mix = (a, b, k) => a + (b - a) * k;
+function makeFolder(i) {
+  const g = new THREE.Group(), body = new THREE.Group(), mats = [paint(...TINT[i]), paint([1, 1, 1], [.93, .95, .97], 1)];
+  body.position.y = -.95;
+  const s1 = new THREE.Mesh(GEO.sheet, mats[1]), s2 = new THREE.Mesh(GEO.sheet, mats[1]);
+  s1.position.z = -.075; s2.position.z = .045; body.add(new THREE.Mesh(GEO.body, mats[0]), s1, s2); g.add(body); g.rotation.order = 'YXZ';
+  return { g, s1, s2, mats, open: 0, near: 0, hop: 0, home: new THREE.Vector3(), size: 1, seed: i * 2.1, el: document.getElementById('f-' + NAMES[i]) };
+}
+
+/* ---------- CRT: everything happens near the glass edge, the middle stays clean ---------- */
+const DEFAULTS = { curve: 30, scan: 55, split: 40, width: 40, on: true, sound: true, move: !matchMedia('(prefers-reduced-motion:reduce)').matches };
+const opt = { ...DEFAULTS };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('crt') || '{}')); } catch (e) {}
+const crt = new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false,
+  uniforms: { map: { value: null }, res: { value: new THREE.Vector2() }, tube: { value: new THREE.Vector4() }, px: { value: 1 }, k: { value: new THREE.Vector4() }, film: { value: LOOK.film }, hud: { value: 0 }, dockH: { value: .06 }, dockT: { value: null }, hudT: { value: null } },
+  vertexShader: `void main(){gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader: `uniform sampler2D map;uniform vec2 res;uniform float px;uniform vec4 tube,k;uniform float film,hud,dockH;uniform sampler2D dockT,hudT;  // tube: left, bottom, width, height. k: curve, scan, split, width
+  float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+  vec4 ui(vec2 u){                                                         // HUD sheet, then the dock over it
+    vec4 o=texture2D(hudT,u)*smoothstep(0.,.03,u.y-(1.04-hud*1.08));
+    if(u.y<dockH&&u.x>0.&&u.x<1.)o=texture2D(dockT,vec2(u.x,u.y/dockH));
+    return o; }
+  vec3 see(vec2 u,vec2 q){vec4 o=ui(q);vec3 b=texture2D(map,u).rgb;b*=1.-hud*.11*smoothstep(.15,1.,min(b.r,min(b.g,b.b)));return b*(1.-o.a)+o.rgb;}
+  void main(){
+    vec2 f=gl_FragCoord.xy, h=tube.zw*.5;
+    vec2 c=(f-tube.xy-h)/h; c*=1.+k.x*min(c.yx*c.yx,1.3);
+    float unit=min(res.x,res.y), sd=box(c*h,h,.062*unit);                  // below 0 is glass, above is housing
+    vec2 n=normalize(vec2(dFdx(sd),dFdy(sd))+1e-5);                        // points away from the glass
+    vec2 u=clamp(c*.5+.5,0.,1.);
+
+    /* picture */
+    vec2 in_=max((1.-abs(c))*h,0.);
+    vec2 m2=1.-smoothstep(vec2(0.),vec2(max(k.w*min(tube.z,tube.w),1.)),in_);
+    float m=1.-(1.-m2.x*m2.x)*(1.-m2.y*m2.y);
+    vec2 dir=normalize(c+1e-4)*k.z*m/tube.zw*px*9., sm=vec2(px*1.2*m*k.z,0.)/tube.zw;
+    float bar=step(u.y,dockH); dir*=1.-.94*bar; sm*=1.-bar; vec2 ink=dir*.10+vec2(px*.22*k.z*(1.-bar),0.)/tube.zw;                          // text always carries a little colour fringe, more near the edge
+    vec4 mark=ui(u);
+    vec3 a=see(u,u);
+    if(k.z>0.){
+      a.r=(see(u+dir+sm,u+ink).r+see(u+dir-sm,u+ink).r)*.5;
+      a.b=(see(u-dir+sm,u-ink).b+see(u-dir-sm,u-ink).b)*.5;
+    }
+    a+=vec3(.75,.9,1.)*.55*exp(-abs(u.y-(1.04-hud*1.08))*90.)*step(.001,hud)*step(hud,.999);   // the line that writes the HUD
+    float lum=dot(a,vec3(.3,.59,.11)); a=mix(a,mix(vec3(lum),a,.76)*vec3(.97,.955,.88)+vec3(.050,.055,.045),film);
+    float line=.5+.5*cos(f.y/px*6.28318/3.);
+    a*=1.+mix(m,min(m,.15)+.07,mark.a)*k.y*(.20-.62*line);                                            // scanlines only, no noise
+    vec2 g=(c-vec2(-.74,.60))*mat2(.88,-.47,.47,.88);
+    a+=vec3(.93,.98,1.)*.20*exp(-dot(g*vec2(2.1,1.35),g*vec2(2.1,1.35)));  // room light on the curved glass
+    a+=.10*smoothstep(.045,.0,abs(c.x+.965+.02*c.y*c.y))*smoothstep(.75,.1,abs(c.y-.15));
+    a*=1.-.20*smoothstep(.9,2.2,dot(c,c)+dot(c,vec2(.35,-.35)));
+    a*=1.-.34*smoothstep(-.022*unit,0.,sd)*(.45+.55*max(dot(n,vec2(-.6,.8)),0.));   // lip shades the glass
+
+    /* housing */
+    float gasket=2.2*px, bevel=clamp(.036*unit,11.*px,32.*px), e=sd-gasket, t=clamp(e/bevel,0.,1.);
+    vec2 v=f/res;
+    vec3 shell=mix(vec3(.800,.796,.725),vec3(.882,.878,.820),clamp(v.y*.75+(1.-v.x)*.35,0.,1.));
+    float away=dot(n,vec2(-.55,.835));                                     // top and left walls face away from the light
+    vec3 wall=mix(vec3(.905,.900,.850),vec3(.470,.505,.440),smoothstep(-.25,.95,away));
+    vec3 spill=mix(vec3(.52,.70,.34),vec3(.42,.66,.90),smoothstep(.30,.62,u.y));   // grass below, sky above, glowing onto the wall
+    wall*=mix(vec3(1.),.62+spill*.55,.55*(1.-t*.8));
+    wall*=.80+.20*smoothstep(0.,.35,t);
+    vec3 body=mix(wall,shell,smoothstep(.80,1.05,e/bevel));
+    body+=.07*exp(-pow((e-bevel)/(2.2*px),2.))*(1.-.5*max(-away,0.));      // rounded lip catches light
+    float rim=-box(f-res*.5,res*.5,16.*px)/px;                             // distance in from the outer edge
+    body*=1.-.16*exp(-pow((rim-8.)/.8,2.)); body+=.10*exp(-pow((rim-9.6)/.9,2.));   // moulded groove
+    vec2 screw=(f-vec2(res.x*.5,tube.y*.40))/px; float dot_=length(screw);
+    body=mix(body,vec3(.13,.14,.12),1.-smoothstep(2.2,3.2,dot_)); body+=.10*exp(-pow((dot_-3.8)/.8,2.))*step(screw.y,0.);
+
+    vec3 rubber=vec3(.035,.050,.042)+.10*smoothstep(.5,1.,-away)*smoothstep(gasket,0.,sd);
+    vec3 o=mix(a,rubber,smoothstep(-.8*px,.6*px,sd));
+    o=mix(o,body,smoothstep(-.6*px,.8*px,e));
+    gl_FragColor=vec4(o,1.);
+  }`,
+});
+// Same bend as the shader. Turns a spot in the scene into the spot where it shows on screen.
+function bend(x, y) { let a = x, b = y; const k = crt.uniforms.k.value.x; for (let i = 0; i < 5; i++) { const p = x / (1 + k * b * b), q = y / (1 + k * a * a); a = p; b = q; } return [a, b]; }
+let ready_ = false;
+function applyCrt() {
+  const s = opt.on ? 1 : 0;
+  crt.uniforms.k.value.set(s * opt.curve / 100 * .16, s * opt.scan / 100, s * opt.split / 100, .02 + opt.width / 100 * .5);
+  if (ready_) placeDock();
+}
+applyCrt();
+
+let wake = () => {}, folders = [];
+/* ---------- Dock and HUD: painted on canvases that sit behind the glass, so their text bends and scans with the picture.
+   Real buttons lie on top, invisible, for pointer, keyboard and screen readers. ---------- */
+const PLACE = { name: 'Đà Lạt', country: 'Việt Nam', about: 'Cao nguyên Lâm Viên', zone: 'Asia/Ho_Chi_Minh', offset: 7, lat: 11.94, lon: 108.44 };
+// Đà Lạt climate normals, 1991-2020 (weatherandclimate.com, from Open-Meteo ERA5): high, low, humidity %, wind km/h
+const CLIMATE = [[21.3, 13.2, 82, 13], [22.7, 13.4, 77, 12], [24.1, 14.9, 77, 10], [24.5, 16.5, 82, 9], [24.5, 17.4, 86, 8], [23.9, 17.4, 87, 11], [23.3, 17.2, 87, 12], [23.2, 17.2, 87, 12], [23.2, 16.8, 89, 9], [22.8, 16.3, 88, 9], [21.9, 15.6, 87, 13], [20.7, 14.3, 86, 15]];
+// The usual temperature for this month at this hour: coolest at sunrise, warmest at two in the afternoon
+function usual(c) {
+  const [high, low, humid, wind] = CLIMATE[c.m - 1], up = sun(c).up, h = c.h < up ? c.h + 24 : c.h, t = h < 14 ? (h - up) / (14 - up) : 1 - (h - 14) / (24 + up - 14);
+  return { temp: Math.round(low + (high - low) * (.5 - .5 * Math.cos(Math.PI * t))), high: Math.round(high), low: Math.round(low), humid, wind, text: 'Thường ngày tháng ' + c.m };
+}
+const FACE = 'px "Geist Pixel Vi",Tahoma,sans-serif';
+const DOCK = 54, wins = new Map(), hud = { on: false, k: 0 };
+const GLASS = { l: 8, t: 8, w: innerWidth - 16, h: innerHeight - 70 };       // where windows may sit
+const sheet = () => { const c = document.createElement('canvas'), t = new THREE.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.premultiplyAlpha = true; return { c, x: c.getContext('2d'), t }; };
+const DS = sheet(), HS = sheet();
+crt.uniforms.dockT.value = DS.t; crt.uniforms.hudT.value = HS.t;
+let glassW = 0, glassH = 0, inkScale = 1;
+function fit(S, w, h) {
+  const W = Math.max(1, Math.round(w * inkScale)), H = Math.max(1, Math.round(h * inkScale));
+  if (S.c.width !== W || S.c.height !== H) { S.c.width = W; S.c.height = H; S.t.dispose(); }
+  S.x.setTransform(inkScale, 0, 0, inkScale, 0, 0); S.x.clearRect(0, 0, w, h);
+}
+const clock = () => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: PLACE.zone, year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(q => [q.type, q.value]));
+  const y = +p.year, m = +p.month, d = +p.day, day = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
+  return { y, m, d, day, hm: p.hour + ':' + p.minute, s: p.second, h: +p.hour + p.minute / 60 + p.second / 3600 };
+};
+// Sunrise and sunset worked out from the date and the latitude, good to a couple of minutes
+function sun(c) {
+  const R = Math.PI / 180, N = Math.round((Date.UTC(c.y, c.m - 1, c.d) - Date.UTC(c.y, 0, 0)) / 864e5), B = 2 * Math.PI * (N - 81) / 364;
+  const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B), dec = -23.44 * R * Math.cos(2 * Math.PI / 365 * (N + 10)), f = PLACE.lat * R;
+  const H = Math.acos((Math.sin(-.833 * R) - Math.sin(f) * Math.sin(dec)) / (Math.cos(f) * Math.cos(dec))) / R / 15, noon = 12 - PLACE.lon / 15 - eot / 60 + PLACE.offset;
+  return { up: noon - H, down: noon + H };
+}
+const hm = h => { const t = Math.round(h * 60); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+
+const dockEl = document.getElementById('dock'), tray = document.getElementById('tray'), muteEl = document.getElementById('mute'), tune = document.getElementById('tune');
+const HEX = { craft: '#e8624e', writing: '#e9a92b', hobbies: '#8f7ce0' };
+let slots = [];
+function layDock() {
+  const narrow = glassW < 560, inset = Math.max(20, Math.min(glassW, glassH) * .045), x = DS.x, c = clock();
+  x.font = (glassW < 560 ? 14 : 17) + FACE;
+  const parts = ['~' + usual(c).temp + (narrow ? '°' : '°C'), PLACE.name, c.hm], gap = narrow ? 7 : 14;
+  const widths = parts.map(t => x.measureText(t).width), tw = widths.reduce((a, b) => a + b, 0) + gap * (parts.length + 1) + 24;
+  const out = []; let r = glassW - inset;
+  out.push({ el: tray, kind: 'tray', x: r - tw, w: tw, parts, widths, gap }); r -= tw + 6;
+  if (!narrow) { out.push({ el: muteEl, kind: 'mute', x: r - 42, w: 42 }); r -= 48; } muteEl.hidden = narrow;
+  const cw = narrow ? 44 : 126; out.push({ el: tune, kind: 'key', text: narrow ? 'CRT' : 'Chỉnh CRT', x: r - cw, w: cw, down: wins.has('crt') && !hud.on }); r -= cw + 10;
+  const list = [...wins].filter(([id]) => id !== 'crt'), room = r - inset, w = Math.min(200, (room - 4 * (list.length - 1)) / Math.max(1, list.length));
+  list.forEach(([id, o], i) => out.push({ el: o.tab, kind: 'tab', id, text: o.title, x: inset + i * (w + 4), w, down: !hud.on && !o.el.hidden && o.el.classList.contains('top') }));
+  return out;
+}
+const bevel = (x, a, b, w, h, down) => {
+  x.fillStyle = down ? '#bfc3ba' : '#cfd2cb'; x.fillRect(a, b, w, h);
+  x.fillStyle = down ? '#4a4f46' : '#fbfcf6'; x.fillRect(a, b, w, 1.5); x.fillRect(a, b, 1.5, h);
+  x.fillStyle = down ? '#fbfcf6' : '#23271f'; x.fillRect(a, b + h - 1.5, w, 1.5); x.fillRect(a + w - 1.5, b, 1.5, h);
+  if (!down) { x.fillStyle = '#7f847b'; x.fillRect(a + 1.5, b + h - 3, w - 3, 1.5); x.fillRect(a + w - 3, b + 1.5, 1.5, h - 3); }
+};
+function sunny(x, a, b) {                                                     // little sun behind a cloud
+  x.fillStyle = '#f2a51c'; x.beginPath(); x.arc(a + 7, b - 3, 5.5, 0, 7); x.fill();
+  x.fillStyle = '#fff'; x.strokeStyle = '#4b5a66'; x.lineWidth = 1.2; x.beginPath(); x.arc(a + 7, b + 4, 4, 1.57, 4.71); x.arc(a + 12, b + .5, 4.5, 3.6, 6); x.arc(a + 16, b + 4.5, 3.5, 4.71, 1.57); x.closePath(); x.fill(); x.stroke();
+}
+function drawDock() {
+  if (!glassW) return;
+  fit(DS, glassW, DOCK); const x = DS.x; slots = layDock();
+  x.fillStyle = '#cfd2cb'; x.fillRect(0, 0, glassW, DOCK); x.fillStyle = '#fbfcf6'; x.fillRect(0, 1.5, glassW, 1.5); x.fillStyle = '#e3e5de'; x.fillRect(0, 0, glassW, 1.5);
+  x.textBaseline = 'middle'; const y = 8, h = DOCK - 17, mid = y + h / 2 + .5;
+  for (const s of slots) {
+    const hot = s.el.matches(':hover,:focus-visible');
+    x.font = (glassW < 560 ? 14 : 17) + FACE;
+    if (s.kind === 'tray') {
+      bevel(x, s.x, y, s.w, h, true); if (hot || hud.on) { x.fillStyle = '#1b5fae'; x.fillRect(s.x + 2, y + 2, s.w - 4, h - 4); }
+      sunny(x, s.x + 8, mid - 1); let a = s.x + 24 + s.gap;
+      s.parts.forEach((t, i) => { x.fillStyle = hot || hud.on ? '#fff' : '#10140f'; x.fillText(t, a, mid); a += s.widths[i]; if (i < 2) { x.globalAlpha = .35; x.fillRect(a + s.gap / 2 - .5, y + 7, 1, h - 14); x.globalAlpha = 1; } a += s.gap; });
+    } else {
+      bevel(x, s.x, y, s.w, h, s.down); const o = s.down ? 1 : 0; x.save(); x.beginPath(); x.rect(s.x + 4, y, s.w - 8, h); x.clip(); x.fillStyle = '#10140f';
+      if (s.kind === 'tab') { if (s.w > 40) { const pad = s.w > 130 ? 32 : 9; if (pad > 9) { x.fillStyle = HEX[s.id.replace(/\d+$/, '')]; x.fillRect(s.x + 9 + o, mid - 6 + o, 7, 3); x.fillRect(s.x + 9 + o, mid - 4 + o, 15, 10); } x.fillStyle = '#10140f'; let t = s.text; while (t.length > 1 && x.measureText(t).width > s.w - pad - 8) t = t.slice(0, t.endsWith('…') ? -2 : -1).trimEnd() + '…'; x.fillText(t, s.x + pad + o, mid + o); } else { x.textAlign = 'center'; x.fillText(s.text[0], s.x + s.w / 2, mid); x.textAlign = 'left'; } }
+      else if (s.kind === 'mute') {                                            // pixel speaker
+        const q = 2, a = s.x + s.w / 2 - 11, b = Math.round(mid) - 9, dot = (i, j, m = 1, n = 1) => x.fillRect(a + i * q, b + j * q, m * q, n * q);
+        dot(0, 3, 2, 3); dot(2, 2, 1, 5); dot(3, 1, 1, 7); dot(4, 0, 1, 9);
+        if (opt.sound) { dot(6, 3, 1, 3); dot(7, 1); dot(8, 2, 1, 5); dot(7, 7); } else { x.fillStyle = '#c0261c'; for (let i = 0; i < 5; i++) { dot(6 + i, 2 + i); dot(10 - i, 2 + i); } }
+      }
+      else { x.textAlign = 'center'; x.fillText(s.text, s.x + s.w / 2 + o, mid + o); x.textAlign = 'left'; }
+      x.restore(); if (hot) { x.strokeStyle = '#10140f'; x.lineWidth = 1; x.setLineDash([1.5, 1.5]); x.strokeRect(s.x + 4.5, y + 4.5, s.w - 9, h - 9); x.setLineDash([]); }
+    }
+  }
+  DS.t.needsUpdate = true; placeDock(); wake();
+}
+// Lay the invisible buttons where the bent picture shows them
+function placeDock() {
+  if (document.body.classList.contains('still')) return;
+  const at = (a, b) => { const [p, q] = bend(a / glassW * 2 - 1, 1 - b / glassH * 2); return [GLASS.l + (p + 1) / 2 * glassW, GLASS.t + (1 - q) / 2 * glassH]; };
+  for (const s of slots) {
+    const [l, t] = at(s.x, glassH - DOCK), [r2, b] = at(s.x + s.w, glassH), [, t2] = at(s.x + s.w, glassH - DOCK), top = Math.min(t, t2) - 2;
+    Object.assign(s.el.style, { left: l + 'px', top: top + 'px', width: r2 - l + 'px', height: Math.max(44, b - top) + 'px' });
+  }
+}
+
+/* The HUD sheet */
+const DAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
+// Layout: the hour owns the sky, everything else rests on the meadow, and the hills between stay clear.
+function drawHud() {
+  if (!glassW) return;
+  fit(HS, glassW, glassH);
+  const x = HS.x, c = clock(), s = sun(c), tall = glassW < glassH, free = glassH - DOCK, mid = glassW / 2;
+  const k = tall ? Math.min(1.1, glassW / 386) : Math.max(.5, Math.min(1.4, free / 650, glassW / 1180));
+  const ink = '#fffef2', navy = '#0b3157', px = v => Math.max(20, Math.round(v * k / 4) * 4);   // pixel type stays on a coarse size grid
+  x.textBaseline = 'alphabetic'; x.lineJoin = 'round';
+  // One voice: the page's own pixel face, white with the same navy edge as the folder names; big type gets a hard block shadow
+  const say = (t, a, b, size, align = 'left') => {
+    const z = px(size); x.font = z * .72 + FACE; x.textAlign = align;
+    x.shadowColor = 'rgba(8,40,86,.55)'; x.shadowBlur = Math.min(16, 5 + z * .06) * inkScale; x.strokeStyle = x.fillStyle = navy; x.lineWidth = z > 60 ? 3 : 3.2; x.strokeText(t, a, b); x.shadowBlur = 0;
+    if (z > 60) { const d = Math.round(z / 32); for (let i = 1; i <= d; i++) x.strokeText(t, a + i, b + i); }
+    x.fillStyle = ink; x.fillText(t, a, b); return x.measureText(t).width;
+  };
+  const block = (a, b, q, col = ink) => { x.fillStyle = navy; x.fillRect(a - 1.2, b - 1.2, q + 2.4, q + 2.4); x.fillStyle = col; x.fillRect(a, b, q, q); };
+
+  /* sky: date, hour, place */
+  let y = free * (tall ? .115 : .105);
+  say(`${DAYS[c.day]}, ${c.d} tháng ${c.m}`, mid, y, tall ? 28 : 32, 'center');
+  const huge = tall ? 160 : 264; y += px(huge) * .625 + 8 * k; say(c.hm, mid, y, huge, 'center');
+  y += px(tall ? 60 : 72) * .86; say(PLACE.name, mid, y, tall ? 60 : 72, 'center');
+
+  /* the sun's day, drawn in blocks */
+  const arc = (a, w, b, hi) => {
+    const q = Math.max(3, Math.round(4 * k)), n = Math.floor(w / (q * 2.6)), at = t => [a + t * w, b - Math.round(Math.sin(Math.PI * t) * hi / q) * q], t = (c.h - s.up) / (s.down - s.up);
+    for (let i = 0; i <= n; i++) { const [u, v] = at(i / n); block(u - q / 2, v - q / 2, q, i / n <= t ? '#ffe07a' : ink); }
+    if (t > 0 && t < 1) { const [u, v] = at(t), z = q; for (const [m, h] of [[5, 3], [3, 5]]) { x.fillStyle = navy; x.fillRect(u - m * z / 2 - 1.5, v - h * z / 2 - 1.5, m * z + 3, h * z + 3); } for (const [m, h] of [[5, 3], [3, 5]]) { x.fillStyle = '#ffc83d'; x.fillRect(u - m * z / 2, v - h * z / 2, m * z, h * z); } }
+    const z = 24; say('Mọc ' + hm(s.up), a, b + px(z) * 1.15, z); say('Lặn ' + hm(s.down), a + w, b + px(z) * 1.15, z, 'right');
+  };
+  const W = usual(c), facts = [['Cao nhất', W.high + '°C'], ['Thấp nhất', W.low + '°C'], ['Độ ẩm', W.humid + '%'], ['Gió', W.wind + ' km/h']];
+  const list = (a, w, b) => { const h = px(24) * 1.12; facts.forEach(([n, v], i) => { const row = b - (3 - i) * h; say(n, a, row, 24); say(v, a + w, row, 24, 'right'); }); };
+  const now = (a, b) => { say(W.text, a, b, 24); say('~' + W.temp + '°C', a - 2, b - px(24) * 1.2, 96); };
+
+  /* meadow */
+  const foot = free - free * (tall ? .045 : .062);
+  if (tall) {
+    const l = glassW * .115, w = glassW - l * 2;
+    arc(l + 6, w - 12, foot - px(24) * 1.15, 40 * k);
+    const up = foot - px(24) * 1.15 - 40 * k - px(24) * 1.3; const deck = up - px(24) * 1.35;
+    say(W.text, l, up, 24);
+    say(W.temp + '°C', l - 2, deck - 4, 88); list(l + w * .52, w * .48, deck);
+  } else {
+    const w = Math.min(glassW * .80, 1060 * k), l = mid - w / 2, m = 300 * k, e = 210 * k;
+    now(l, foot); arc(mid - m / 2, m, foot - px(24) * 1.15, 62 * k); list(l + w - e, e, foot);
+  }
+  HS.t.needsUpdate = true;
+  document.getElementById('hudtext').textContent = `${c.hm}, ${DAYS[c.day]} ${c.d} tháng ${c.m} năm ${c.y}. ${PLACE.name}, ${PLACE.country}. Mặt trời mọc ${hm(s.up)}, lặn ${hm(s.down)}. Tháng ${c.m} vào giờ này thường khoảng ${usual(c).temp} độ C.`;
+  wake();
+}
+function mute0() { muteEl.setAttribute('aria-pressed', !opt.sound); muteEl.setAttribute('aria-label', opt.sound ? 'Tắt âm thanh' : 'Bật âm thanh'); }
+function setHud(on, now) {                                                    // now: someone asked for a window, so don't make them wait for the line
+  if (on) document.body.classList.add('hud'); else if (now) document.body.classList.remove('hud');
+  if (hud.on === on) return;
+  hud.on = on; play(on ? 'hudOn' : now ? 'item' : 'hudOff'); tray.setAttribute('aria-expanded', on);
+  document.getElementById('hudtext').hidden = !on;
+  if (on) drawHud(); drawDock(); wake();
+}
+tray.onclick = () => setHud(!hud.on);
+let shown = ''; setInterval(() => { if (document.hidden) return; const c = clock(); if (hud.on) drawHud(); if (c.hm !== shown) { shown = c.hm; drawDock(); } }, 1000);
+for (const e of ['pointerover', 'pointerout', 'focusin', 'focusout']) dockEl.addEventListener(e, () => drawDock());
+mute0(); Promise.all(['17px "Geist Pixel Vi"'].map(f => document.fonts.load(f, 'Đà Lạt ẫ'))).catch(() => {}).then(() => { drawDock(); if (hud.on) drawHud(); folders.forEach(f => f.write()); wake(); });
+
+/* Folder names live in the scene too */
+function nameTag(text) {
+  const S = sheet(), w = 132, h = 30, u = { map: { value: S.t }, sel: { value: 0 }, show: { value: 1 }, k: crt.uniforms.k, px: crt.uniforms.px, cut: CUT };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true,
+    vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 v;uniform sampler2D map;uniform float sel,show,px,cut;uniform vec4 k;
+    void main(){ if(gl_FragCoord.y>cut)discard; vec2 q=vec2(v.x,v.y*.5+(sel>.5?0.:.5)), s=vec2(k.z*.45/${w}.,0.);
+      vec4 a=texture2D(map,q),l=texture2D(map,q-s),r=texture2D(map,q+s); vec4 c=vec4(l.r,a.g,r.b,max(a.a,max(l.a,r.a)*.8));
+      c.rgb*=1.-k.y*.16*(.5+.5*cos(gl_FragCoord.y/px*2.0944)); gl_FragColor=c*show; }` }));
+  m.renderOrder = 5;
+  const write = () => {
+    const z = 3; S.c.width = w * z; S.c.height = h * 2 * z; const x = S.x; x.setTransform(z, 0, 0, z, 0, 0); x.font = '16.5' + FACE; x.letterSpacing = .55 * z + 'px'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineJoin = 'round'; x.strokeStyle = '#0b3157'; x.lineWidth = 3.4; x.shadowColor = '#0b3157'; x.shadowBlur = 5 * z; x.strokeText(text, w / 2, h / 2); x.shadowBlur = 0; x.fillStyle = '#fff'; x.fillText(text, w / 2 + .25, h / 2);
+    const tw = x.measureText(text).width + 14; x.fillStyle = '#1b5fae'; x.fillRect(w / 2 - tw / 2, h + 3, tw, h - 6); x.setLineDash([1.5, 1.5]); x.lineWidth = 1; x.strokeStyle = '#ffe9a0'; x.strokeRect(w / 2 - tw / 2 + .5, h + 3.5, tw - 1, h - 7); x.setLineDash([]); x.fillStyle = '#fff'; x.fillText(text, w / 2, h * 1.5);
+    S.t.dispose(); S.t.needsUpdate = true;
+  };
+  write(); return { m, u, write, w, h };
+}
+
+/* ---------- Sound: every UI noise is synthesised here and played as if through a heavy case on a desk ---------- */
+function speaker(ac) {
+  const inn = ac.createGain(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), body = ac.createBiquadFilter(), out = ac.createGain();
+  hp.type = 'highpass'; hp.frequency.value = 230; lp.type = 'lowpass'; lp.frequency.value = 5600; lp.Q.value = .5; body.type = 'peaking'; body.frequency.value = 1100; body.Q.value = .7; body.gain.value = 3; out.gain.value = .85;
+  inn.connect(hp).connect(body).connect(lp).connect(out).connect(ac.destination);
+  const hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const shape = (g, t, a, dur, vol) => { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur); };
+  return {
+    tone(t, f, dur, vol, { to = f, type = 'sine', a = .003 } = {}) {
+      f *= 1.9; to *= 1.9;
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+      shape(g, t, a, dur, vol); o.connect(g).connect(inn); o.start(t); o.stop(t + dur + .02);
+      for (const [m, v] of [[2, .30], [3.01, .10]]) {                          // upper partials, so low notes still speak on small speakers
+        const p = ac.createOscillator(), h = ac.createGain(); p.type = 'sine'; p.frequency.setValueAtTime(f * m, t); if (to !== f) p.frequency.exponentialRampToValueAtTime(to * m, t + dur);
+        shape(h, t, a, dur * .7, vol * v); p.connect(h).connect(inn); p.start(t); p.stop(t + dur + .02);
+      }
+    },
+    air(t, f, dur, vol, { to = f, q = 1.2, a = .003 } = {}) {
+      f *= 1.55; to *= 1.55;
+      const n = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = hiss; n.loop = true; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(to, t + dur);
+      shape(g, t, a, dur, vol); n.connect(b).connect(g).connect(inn); n.start(t, Math.random() * .5); n.stop(t + dur + .02);
+    },
+  };
+}
+const SOUNDS = {                                                             // low, mechanical, close to the desk: switches, relays, a disk arm, a tube
+  press: (s, t) => { s.air(t, 850, .020, .75, { q: .7, a: .001 }); s.tone(t, 185, .045, .42, { to: 105 }); },
+  release: (s, t) => { s.air(t, 1250, .014, .42, { q: .8, a: .001 }); s.tone(t, 240, .028, .20, { to: 160 }); },
+  folder: (s, t) => { [0, .042, .070, .128].forEach((d, i) => { s.air(t + d, 620 - i * 60, .014, .62, { q: 2.2, a: .001 }); s.tone(t + d, 128, .022, .26, { to: 96 }); }); s.tone(t + .13, 147, .34, .26, { a: .02 }); s.tone(t + .13, 220, .30, .13, { a: .03 }); },   // the disk arm finds it, then a low note
+  item: (s, t) => { s.air(t, 560, .016, .5, { q: 1.6, a: .001 }); s.tone(t + .01, 165, .16, .28, { a: .01 }); },
+  close: (s, t) => { s.air(t, 480, .030, .6, { q: .9, a: .001 }); s.tone(t, 150, .17, .42, { to: 72 }); },
+  tuck: (s, t) => { s.tone(t, 196, .19, .32, { to: 82, a: .01 }); s.air(t + .15, 420, .024, .4, { q: 1 }); },
+  restore: (s, t) => { s.air(t, 420, .020, .4, { q: 1 }); s.tone(t, 92, .18, .34, { to: 185, a: .015 }); },
+  drop: (s, t) => { s.tone(t, 112, .085, .55, { to: 52 }); s.air(t, 260, .035, .6, { q: .7, a: .001 }); },
+  on: (s, t) => { s.air(t, 980, .012, .6, { q: 1, a: .001 }); s.tone(t, 150, .06, .36, { to: 118 }); },
+  off: (s, t) => { s.air(t, 640, .014, .6, { q: 1, a: .001 }); s.tone(t, 112, .07, .38, { to: 74 }); },
+  notch: (s, t, v = .5) => { s.air(t, 520 + v * 380, .009, .42, { q: 1.6, a: .001 }); s.tone(t, 105 + v * 55, .020, .20); },
+  hudOn: (s, t) => { s.tone(t, 96, .16, .55, { to: 48 }); s.tone(t, 100, .95, .20, { type: 'triangle', a: .02 }); s.tone(t, 101.7, .95, .18, { type: 'triangle', a: .02 }); s.air(t, 1100, .76, .30, { to: 190, q: 1.3, a: .05 }); s.air(t + .74, 380, .03, .5, { q: 1, a: .001 }); s.tone(t + .74, 130, .20, .34, { to: 98 }); },   // tube coil thump and hum
+  hudOff: (s, t) => { s.tone(t, 132, .74, .26, { to: 62, a: .02 }); s.air(t, 210, .74, .28, { to: 820, q: 1.3, a: .08 }); s.air(t + .74, 520, .022, .5, { q: 1, a: .001 }); s.tone(t + .74, 105, .12, .36, { to: 66 }); },
+};
+let ac = null, cone = null;
+function play(name, v) {
+  if (!opt.sound) return;
+  try { if (!ac) { ac = new AudioContext(); cone = speaker(ac); } if (ac.state === 'suspended') ac.resume(); SOUNDS[name](cone, ac.currentTime + .005, v); } catch (e) {}
+}
+const PRESS = 'button,input,.tick,.win header';
+document.addEventListener('pointerdown', e => { if (!e.button && e.target.closest(PRESS)) play('press'); }, true);
+document.addEventListener('pointerup', e => { if (!e.button && e.target.closest(PRESS)) play('release'); }, true);
+const mute = document.getElementById('mute');
+function setSound(on) { opt.sound = on; try { localStorage.setItem('crt', JSON.stringify(opt)); } catch (e) {} mute.setAttribute('aria-pressed', !on); mute.setAttribute('aria-label', on ? 'Tắt âm thanh' : 'Bật âm thanh'); const box = document.getElementById('crt-sound'); if (box) box.checked = on; drawDock(); if (on) play('on'); }
+mute.onclick = () => setSound(!opt.sound);
+
+/* ---------- Put it together ---------- */
+const canvas = document.getElementById('scene');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' }); }
+catch (e) { document.getElementById('err').hidden = false; canvas.hidden = true; document.body.classList.add('still'); }
+
+if (renderer) {
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;       // shaders already write display colours
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, .5, 900);
+  const target = new THREE.WebGLRenderTarget(4, 4, { samples: 4 });
+  const glass = new THREE.Scene(), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const pane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), crt); pane.frustumCulled = false; glass.add(pane);
+  crt.uniforms.map.value = target.texture;
+  const turf = blades(BLADES);
+  folders = NAMES.map((_, i) => makeFolder(i));
+  uniforms.eye.value.copy(CAM); camera.position.copy(CAM);
+  folders.forEach((f, i) => { f.tag = nameTag(FOLDER_NAMES[i]); f.write = f.tag.write; f.show = 1; });
+  scene.add(sky, ground(), turf, ...folders.map(f => f.g), ...folders.map(f => f.tag.m));
+
+  // Quality steps down by itself when frames run slow
+  const LEVELS = [[2, 1], [1.5, .8], [1.15, .6], [1, .4], [.75, .28]];
+  let level = innerWidth < 700 ? 1 : 0, W = 1, H = 1, L = 0, T = 0, tall = false, pitch = 0;
+  const ray = new THREE.Vector3();
+
+  function layout() {
+    const vw = innerWidth, vh = innerHeight, dpr = Math.min(devicePixelRatio, LEVELS[level][0]);
+    const side = Math.max(20, Math.min(66, Math.min(vw, vh) * .072)), chin = Math.max(26, side + 4);
+    L = side; T = side; W = vw - side * 2; H = vh - side - chin;              // the glass, in page pixels
+    Object.assign(GLASS, { l: L, t: T, w: W, h: H - DOCK - 4 }); glassW = W; glassH = H; inkScale = Math.min(2.5, Math.max(1.5, devicePixelRatio)); crt.uniforms.dockH.value = DOCK / H;
+    const css = document.documentElement.style; css.setProperty('--gw', W + 'px'); css.setProperty('--gh', H - DOCK + 'px'); css.setProperty('--side', side + 'px'); css.setProperty('--chin', chin + 'px');
+    const a = W / H;
+    tall = a < 1;
+    renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false);
+    target.setSize(Math.round(W * dpr), Math.round(H * dpr));
+    crt.uniforms.res.value.set(vw * dpr, vh * dpr); crt.uniforms.px.value = dpr;
+    crt.uniforms.tube.value.set(L * dpr, chin * dpr, W * dpr, H * dpr);
+    turf.geometry.instanceCount = Math.round(BLADES * LEVELS[level][1]);
+    camera.aspect = a; camera.fov = tall ? 42 : 32; pitch = THREE.MathUtils.degToRad(tall ? 6 : 3.2);
+    camera.position.copy(CAM); camera.rotation.set(pitch, 0, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    sky.material.uniforms.aspect.value = a;
+    // Folders are placed by screen position, so they keep their spots in any window
+    const spots = tall ? [[.30, .86, 27], [.70, .755, 31], [.32, .635, 25]] : [[.225, .775, 29], [.52, .835, 34], [.785, .705, 26]];
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    folders.forEach((f, i) => {
+      const [u, v, d] = spots[i];
+      ray.set(u * 2 - 1, v * 2 - 1, .5).unproject(camera).sub(CAM);
+      f.home.copy(CAM).addScaledVector(ray, d / -ray.z);
+      const wide = Math.min(tall ? .165 * W : .0825 * W, .125 * H) * (i === 1 ? .9 : 1);
+      f.size = wide / H * 2 * tan * d / 2.5;
+      const unit = 2 * tan * d / H; f.px = unit; f.tag.m.scale.set(f.tag.w * unit, f.tag.h * unit, 1);
+      f.w = wide * 1.12; f.h = wide * .86;
+      f.el.style.width = f.w + 'px'; f.el.style.height = f.h + 34 + 'px';
+    });
+  }
+
+  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+  addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = 1 - e.clientY / innerHeight * 2; } });
+
+  // Wind: mostly a breeze, now and then a gust that builds quickly and dies slowly
+  let gale = 1, time = 20, breeze = 0, drift = 0, wind = 0, from = 24, last_ = 8;
+  const soft = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  function blow(dt) {
+    const x = (time - from) / last_;
+    if (x > 1) { last_ = 6.5 + Math.random() * 5; from = time + 8 + Math.random() * 13; gale = .65 + Math.random() * .35; }
+    wind = x > 0 && x <= 1 ? gale * soft(0, .28, x) * (1 - soft(.45, 1, x)) : 0;
+    breeze += dt * (1 + wind * 2.4); drift += dt * (1 + wind * 11);
+  }
+  function frame(dt) {
+    if (opt.move) { time += dt; blow(dt); } else wind = 0;
+    const ease = r => opt.move ? 1 - Math.exp(-dt * r) : 1, still = opt.move ? 1 : 0;
+    mouse.sx += (mouse.x * still - mouse.sx) * ease(3); mouse.sy += (mouse.y * still - mouse.sy) * ease(3);
+    uniforms.t.value = breeze; uniforms.wind.value = wind; sky.material.uniforms.t.value = 20 + drift * .6;
+    CLOUDS.forEach((o, i) => {                                             // each cloud wanders right at its own pace, then comes back round
+      const a = W / H, w = o.w * (tall ? .80 : 1), span = a + w, x = ((o.x * (tall ? .62 : 1) + a / 2 + w / 2 + drift * o.v * 1.8) % span + span) % span - w / 2;
+      sky.material.uniforms.cloud.value[i].set(x, .40 + o.y * (tall ? .95 : 1) + Math.sin(time * .05 + i * 1.7) * .004, w, Math.max(0, Math.log2(1400 / (w * target.height))));
+    });
+
+    hud.k = opt.move ? Math.max(0, Math.min(1, hud.k + (hud.on ? dt / .75 : -dt / .75))) : +hud.on;
+    crt.uniforms.hud.value = hud.k * hud.k * (3 - 2 * hud.k);
+    const line = 1.04 - crt.uniforms.hud.value * 1.08; CUT.value = line * target.height;
+    if (!hud.on && hud.k === 0) document.body.classList.remove('hud');
+    folders.forEach((f, i) => {
+      const top = (f.v ?? .8) + (f.h / 2 + 4) / H, low = (f.v ?? .8) - (f.h / 2 + 44) / H;
+      if (hud.on) { if (line < low) f.show = 0; }                                    // opening: wiped away as the line comes down
+      else if (line > top) f.show += (1 - f.show) * ease(10);                        // closing: back only once the line has cleared it
+      const lit = !hud.on && f.el.matches(':hover,:focus-visible'), open = f.el.classList.contains('open') && !hud.on;
+      f.near += ((lit || open ? 1 : 0) - f.near) * ease(8);
+      f.open += ((open ? 1 : lit ? .42 : 0) - f.open) * ease(open ? 11 : 7);
+      f.hop *= Math.exp(-dt * 5);
+      const s = time * (.55 + i * .07) + f.seed, bob = Math.sin(s) * .16 + f.near * .10 + Math.sin(f.hop * 6.28) * f.hop * .22;
+      f.g.position.copy(f.home); f.g.position.y += bob * f.size; f.g.position.x += (Math.sin(s * .47) * .10 + mouse.sx * (.10 + i * .05) + wind * .16) * f.size;
+      const side = [.44, -.40, -.50][i];
+      f.g.rotation.set(mix(.10 + Math.sin(s * .7) * .06, -mouse.sy * .16 + .04, f.near), mix(side + Math.sin(s * .5) * .10, side * .35 + mouse.sx * .22, f.near), Math.sin(s * .63 + 1) * .055 * (1 - f.near * .6) - wind * (.07 + .05 * Math.sin(time * 2.1 + i * 1.9)) * (1 - f.near));
+      f.g.visible = f.show > .02; f.g.scale.setScalar(f.size * Math.max(.001, f.show));
+      f.g.updateMatrixWorld(); f.tag.m.position.set(0, -.94 - 22 * f.px / f.size, .12); f.g.localToWorld(f.tag.m.position); f.tag.m.quaternion.copy(f.g.quaternion);
+      f.tag.u.sel.value = lit || open ? 1 : 0; f.tag.u.show.value = f.show; f.tag.m.visible = f.show > .02;
+      f.mats[0].uniforms.swell.value = f.open;
+      f.s1.position.y = f.open * .20; f.s2.position.y = -.03 + f.open * .10; f.s2.rotation.x = f.open * .10;
+      f.mats.forEach(m => m.uniforms.glow.value = f.near);
+      // Shadow lands on the meadow below and a little behind
+      const p = f.g.position; let q = 0;
+      while (q < 40 && p.y - q * .8 > height(p.x + q * .28, p.z - q * 1.75)) q += .5;
+      uniforms.blob.value[i].set(p.x + q * .28, p.z - q * 1.75, f.size * 3.4, .20 * f.show);
+      ray.copy(p).project(camera);
+      f.v = (ray.y + 1) / 2;
+      const [bx, by] = bend(ray.x, ray.y);
+      f.el.style.transform = `translate(${(L + (bx + 1) / 2 * W - f.w / 2).toFixed(1)}px,${(T + (1 - by) / 2 * H - f.h / 2).toFixed(1)}px)`;
+    });
+    renderer.setRenderTarget(target); renderer.render(scene, camera);
+    renderer.setRenderTarget(null); renderer.render(glass, flat);
+  }
+
+  let last = 0, sum = 0, count = 0, queued = false;
+  function loop(now) {
+    queued = false;
+    const gap = Math.min(now - last, 100); last = now;
+    frame(gap / 1000);
+    if (opt.move) {
+      if (gap < 100) { sum += gap; count++; }
+      if (count === 45) { if (sum / count > 23 && level < LEVELS.length - 1) { level++; layout(); } sum = count = 0; }
+      wake();
+    }
+  }
+  wake = () => { if (!queued) { queued = true; requestAnimationFrame(loop); } };
+  addEventListener('resize', () => { layout(); drawDock(); if (hud.on) drawHud(); wake(); });
+  for (const e of ['focusin', 'focusout', 'pointerover']) document.addEventListener(e, () => wake());
+  layout(); ready_ = true; drawDock(); wake();
+
+  const img = new Image();
+  img.onload = () => {
+    const t = new THREE.Texture(img);
+    t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true;
+    sky.material.uniforms.map.value = t; sky.material.uniforms.on.value = 1;
+    wake(); document.documentElement.dataset.ready = 1;
+  };
+  img.src = 'clouds.webp';
+}
+
+/* ---------- Windows and what the folders hold: [title, paragraphs] ---------- */
+const FOLDERS = {
+  craft: { title: 'Craft', view: 'grid', items: [
+    ['Đồi mây', ['Quả đồi này được dựng bằng 3D ngay trong trình duyệt. Đồi đứng yên. Chỉ có cỏ, mây và ba chiếc folder biết là trời đang có gió.', 'Phần lớn thời gian gần như không có gì xảy ra. Rồi một cơn gió đi qua, bãi cỏ rạp thành từng luồng, và mọi thứ lại lặng.']],
+    ['Mặt kính', ['Cảnh, thanh dock và cả những con số lớn đều nằm sau một lớp kính cong. Càng ra mép, hình càng cong, màu càng lệch, các dòng quét càng rõ.', 'Mở Chỉnh CRT ở thanh dưới để kéo từng thứ một. Kéo hết về 0, chiếc màn hình cũ sẽ thành một ô cửa sổ.']],
+    ['Góc giờ', ['Bấm vào giờ ở góc phải. Mọi cửa sổ lui đi, nhường chỗ cho giờ, mặt trời và Đà Lạt.', 'Chấm vàng trên đường cong là vị trí của mặt trời lúc này, tính từ ngày trong năm và vĩ độ của thành phố.']],
+    ['Tiếng máy', ['Không có tệp âm thanh nào ở đây. Mỗi tiếng bấm, tiếng ổ đĩa, tiếng đèn hình đều được tạo ra đúng lúc bạn chạm vào.', 'Tất cả được giữ thật trầm, như phát ra từ một chiếc thùng máy đặt dưới gầm bàn.']] ] },
+  writing: { title: 'Writing', view: 'list', items: [
+    ['Những căn phòng trống', ['Một hành lang trường học lúc đông người chỉ là lối đi. Cũng hành lang ấy vào một chiều nghỉ hè thì thành một nơi khác hẳn.', 'Không có gì thay đổi, trừ việc không còn ai cần tới nó. Có lẽ vì thế mà những nơi vắng người vừa làm ta yên tâm, vừa làm ta bồn chồn: chúng vẫn ở đó, đầy đủ, mà không chờ riêng ai.', 'Tôi muốn trang này giống một nơi như vậy. Bạn ghé qua, nó vẫn đang có gió.']],
+    ['Giao diện biết chờ', ['Phần lớn giao diện sợ im lặng. Chúng nhấp nháy, nhắc nhở, lấp đầy từng giây trống bằng một lời mời bấm tiếp.', 'Nhưng chờ cũng là một cách cư xử. Một người nghe giỏi không chen vào giữa câu, và một giao diện tốt cũng biết lúc nào nên đứng yên để người ta nghĩ.', 'Chậm không đồng nghĩa với kém. Chậm đúng chỗ là tử tế.']],
+    ['Màu xanh mặc định', ['Có một thời, phong cảnh đầu tiên nhiều người nhìn thấy mỗi sáng là một quả đồi trên màn hình. Không ai chọn nó. Nó có sẵn ở đó khi máy bật lên.', 'Rồi ta nhớ nó như nhớ một nơi mình từng sống. Ký ức không phân biệt được đâu là cảnh thật, đâu là hình nền. Nó chỉ nhớ ánh sáng, và cảm giác còn cả một buổi sáng ở phía trước.']] ] },
+  hobbies: { title: 'Hobbies', view: 'grid', items: [
+    ['Xe máy', ['Đi xe máy đường dài là cách chậm nhất để đi nhanh. Trời đổi là biết ngay, vì không có lớp kính nào ở giữa.']],
+    ['Trekking', ['Đi bộ đường dài và leo núi. Đi đủ lâu thì đầu óc thôi nói, và chỉ còn nghĩ tới bước tiếp theo.']],
+    ['Vẽ bằng code', ['Dựng giao diện thẳng bằng HTML, CSS và JavaScript. Có ý thì gõ, gõ xong thì chạm thử được ngay.']] ] },
+};
+const PAGE = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1h11l5 5v17H2z" fill="#fff" stroke="#10140f"/><path d="M13 1v5h5" fill="#cfd2cb" stroke="#10140f"/><path d="M5 11h10M5 14h10M5 17h7" stroke="#1b5fae"/></svg>';
+let depth = 10;
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function raise(w) { setHud(false, true); w.hidden = false; w.style.zIndex = ++depth; for (const o of wins.values()) o.el.classList.toggle('top', o.el === w); drawDock(); }
+function place(w, x, y) {
+  const g = GLASS, p = 10; x = Math.max(g.l + p, Math.min(x, g.l + g.w - w.offsetWidth - p)); y = Math.max(g.t + p, Math.min(y, g.t + g.h - w.offsetHeight - p));
+  w.dataset.x = x; w.dataset.y = y; w.style.transform = `translate(${x}px,${y}px)`;
+}
+function shut(id) {
+  const o = wins.get(id); if (!o) return;
+  play('close'); wins.delete(id); o.el.remove(); o.tab?.remove(); o.from?.classList.remove('open'); o.from?.setAttribute('aria-expanded', false);
+  (o.from?.isConnected ? o.from : null)?.focus({ preventScroll: true });
+  const top = [...wins.values()].filter(o => !o.el.hidden).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0]; if (top && !hud.on) raise(top.el);
+  drawDock();
+}
+function tuck(id) {                                                           // minimise to the dock
+  play('tuck'); const o = wins.get(id); o.el.hidden = true; o.el.classList.remove('top');
+  const top = [...wins.values()].filter(q => !q.el.hidden).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0]; if (top) raise(top.el); else drawDock();
+  (o.tab || o.from)?.focus({ preventScroll: true });
+}
+function openWin(id, title, body, status, from, x, y) {
+  if (wins.has(id)) { const w = wins.get(id).el; play(w.hidden ? 'restore' : 'item'); raise(w); w.focus({ preventScroll: true }); return; }
+  const w = make('section', 'win'), h = make('header'), t = make('h2', '', title), c = make('button', 'key', 'x'), p = make('div', 'pane');
+  w.tabIndex = -1; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', title); c.type = 'button'; c.setAttribute('aria-label', 'Đóng ' + title);
+  if (id !== 'crt') { const n = make('button', 'key', '_'); n.type = 'button'; n.setAttribute('aria-label', 'Thu nhỏ ' + title); n.onclick = () => tuck(id); h.append(t, n, c); } else h.append(t, c); p.append(body); w.append(h, p);
+  if (status) { const f = make('footer'); f.append(...status.map(s => make('span', '', s))); w.append(f); }
+  document.body.append(w); const tab = id === 'crt' ? null : make('button', '', title);
+  if (tab) { tab.type = 'button'; tab.onclick = () => { if (!hud.on && !w.hidden && w.classList.contains('top')) tuck(id); else { play(w.hidden ? 'restore' : 'item'); raise(w); place(w, +w.dataset.x, +w.dataset.y); w.focus({ preventScroll: true }); } }; document.getElementById('tabs').append(tab); }
+  setHud(false, true); play(from?.classList.contains('folder') ? 'folder' : 'item'); wins.set(id, { el: w, from, tab, title });
+  if (from?.classList.contains('folder')) from.classList.add('open');
+  from?.setAttribute('aria-expanded', true);
+  place(w, x - w.offsetWidth / 2, y); raise(w); w.focus({ preventScroll: true });
+  c.onclick = () => shut(id);
+  w.addEventListener('pointerdown', () => raise(w));
+  h.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || e.button) return;
+    const dx = e.clientX - w.dataset.x, dy = e.clientY - w.dataset.y; h.setPointerCapture(e.pointerId);
+    let moved = false; const move = e => { moved = true; place(w, e.clientX - dx, e.clientY - dy); }, end = () => { if (moved) play('drop'); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', end); h.removeEventListener('pointercancel', end); };
+    h.addEventListener('pointermove', move); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+  });
+  wake();
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (hud.on) { setHud(false); return tray.focus({ preventScroll: true }); } const top = [...wins].find(([, o]) => o.el.classList.contains('top')); if (top) shut(top[0]); } });
+addEventListener('resize', () => { for (const o of wins.values()) place(o.el, +o.el.dataset.x, +o.el.dataset.y); });
+
+for (const [id, d] of Object.entries(FOLDERS)) {
+  const b = document.getElementById('f-' + id);
+  b.addEventListener('click', () => {
+    if (wins.has(id)) return openWin(id);
+    const ul = make('ul', 'items ' + d.view);
+    d.items.forEach(([name, text], n) => {
+      const li = make('li'), k = make('button'); k.type = 'button'; k.innerHTML = PAGE; k.append(make('span', '', name));
+      k.onclick = () => {
+        const box = make('div'); box.append(...text.map(q => make('p', 'note', q)));
+        const r = b.getBoundingClientRect(), w = wins.get(id).el;
+        openWin(id + n, name, box, null, k, +w.dataset.x + w.offsetWidth / 2 + 34, +w.dataset.y + 46 + n * 14);
+      };
+      li.append(k); ul.append(li);
+    });
+    const r = b.getBoundingClientRect(), f = folders[NAMES.indexOf(id)]; if (f) f.hop = 1;
+    openWin(id, d.title, ul, [d.items.length + ' mục'], b, r.left + r.width / 2, r.bottom + 44);
+  });
+}
+
+/* ---------- CRT settings ---------- */
+tune.onclick = () => {
+  if (wins.has('crt') && !hud.on) return shut('crt');
+  if (wins.has('crt')) return openWin('crt');
+  const box = make('div', 'knobs'), sync = [];
+  const save = () => { applyCrt(); try { localStorage.setItem('crt', JSON.stringify(opt)); } catch (e) {} wake(); };
+  const tick = (key, text) => { const l = make('label', 'tick'), i = make('input'); i.type = 'checkbox'; i.id = 'crt-' + key; i.onchange = () => { if (key === 'sound') return setSound(i.checked); opt[key] = i.checked; play(i.checked ? 'on' : 'off'); save(); }; sync.push(() => i.checked = opt[key]); l.append(i, text); box.append(l); };
+  tick('on', 'Bật hiệu ứng CRT');
+  for (const [key, text] of [['curve', 'Độ cong'], ['scan', 'Scanline'], ['split', 'Lệch màu'], ['width', 'Độ rộng mép']]) {
+    const l = make('label', '', text), o = make('output'), i = make('input'); i.type = 'range'; i.min = 0; i.max = 100; i.id = 'crt-' + key;
+    i.oninput = () => { if (Math.round(i.value / 5) !== Math.round(opt[key] / 5)) play('notch', i.value / 100); opt[key] = +i.value; o.textContent = i.value; save(); };
+    sync.push(() => { i.value = opt[key]; o.textContent = opt[key]; }); l.append(o, i); box.append(l);
+  }
+  tick('move', 'Chuyển động của cảnh'); tick('sound', 'Âm thanh khi bấm');
+  const back = make('button', 'key', 'Về mặc định'); back.type = 'button'; back.onclick = () => { Object.assign(opt, DEFAULTS, { sound: opt.sound }); play('on'); sync.forEach(f => f()); save(); }; box.append(back);
+  sync.forEach(f => f());
+  openWin('crt', 'Chỉnh CRT', box, null, tune, innerWidth - 230, innerHeight);
+  const w = wins.get('crt').el; w.style.width = 'min(300px,calc(var(--gw) - 20px))'; place(w, innerWidth, innerHeight);
+};
+</script>
+</body>
+</html>
