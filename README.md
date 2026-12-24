@@ -1,4 +1,4 @@
-# Đồi mây dreamcore
+# Windows-core
 
 Trang chủ dreamcore chạy hoàn toàn trong trình duyệt: đồi cỏ 3D, mây trôi, ba folder lơ lửng, dock và HUD, tất cả nằm sau mặt kính của một màn hình CRT.
 
