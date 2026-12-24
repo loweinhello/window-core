@@ -54,6 +54,8 @@ button,input{font:inherit;color:inherit}
 .knobs .tick input{width:20px;height:20px;margin:0;accent-color:var(--bar)}
 .knobs .key{min-height:40px}
 body:not(.still) .folder span{opacity:0}
+/* These labels are drawn on the canvas; selecting the see-through HTML text would paint it a second time */
+#dock,.folder{user-select:none;-webkit-user-select:none}
 #dock button{position:fixed;padding:0;border:0;background:none;color:transparent;cursor:var(--hand);overflow:hidden;white-space:nowrap;font:16px/1 "Geist Pixel Vi",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent;outline:none}
 .still #dock{position:fixed;inset:auto 0 0;display:flex;gap:4px;padding:4px;background:var(--face)}.still #dock button{position:static;color:var(--ink);padding:8px 12px;border:1px solid var(--lo)}.still #tray{margin-left:auto}
 #hudtext{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
